@@ -46,6 +46,8 @@ type PaymentMethodsVisualEditorProps = {
 const PAYMENT_TYPE_ICON_NAMES: Record<string, string> = {
   alipay: 'SiAlipay',
   stripe: 'SiStripe',
+  thirdpay_alipay: 'SiAlipay',
+  thirdpay_wxpay: 'SiWechat',
   waffo_pancake: 'LuCreditCard',
   wxpay: 'SiWechat',
 }
@@ -78,6 +80,14 @@ export function PaymentMethodsVisualEditor({
         icon: getDefaultIconName('wxpay'),
         name: '微信',
         type: 'wxpay',
+      },
+    },
+    {
+      name: t('ThirdPay Alipay'),
+      template: {
+        icon: getDefaultIconName('thirdpay_alipay'),
+        name: 'ThirdPay Alipay',
+        type: 'thirdpay_alipay',
       },
     },
     {

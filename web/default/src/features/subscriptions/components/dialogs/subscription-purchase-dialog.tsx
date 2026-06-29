@@ -194,6 +194,12 @@ export function SubscriptionPurchaseDialog(props: Props) {
         plan_id: plan.id,
         payment_method: selectedEpayMethod,
       })
+      if (res.message === 'success' && res.data?.pay_url) {
+        window.open(res.data.pay_url, '_blank')
+        toast.success(t('Payment page opened'))
+        props.onOpenChange(false)
+        return
+      }
       if (res.message === 'success' && res.url) {
         const form = document.createElement('form')
         form.action = res.url
@@ -403,12 +409,10 @@ export function SubscriptionPurchaseDialog(props: Props) {
             {hasEpay && (
               <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
                 <Select
-                  items={[
-                    ...(props.epayMethods || []).map((m) => ({
-                      value: m.type,
-                      label: m.name || m.type,
-                    })),
-                  ]}
+                  items={(props.epayMethods || []).map((m) => ({
+                    value: m.type,
+                    label: m.name || m.type,
+                  }))}
                   value={selectedEpayMethod}
                   onValueChange={(v) => v !== null && setSelectedEpayMethod(v)}
                   disabled={limitReached}

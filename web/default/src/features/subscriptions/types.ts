@@ -100,6 +100,9 @@ export interface SubscriptionPayResponse {
   data?: {
     // Stripe-style hosted checkout link.
     pay_link?: string
+    // ThirdPay hosted payment link / QR payload.
+    pay_url?: string
+    qr_code?: string
     // Waffo Pancake / Creem hosted checkout URL.
     checkout_url?: string
     // Pancake-only: order metadata + self-service buyer session token,

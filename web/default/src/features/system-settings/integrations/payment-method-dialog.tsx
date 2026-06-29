@@ -68,6 +68,8 @@ type PaymentMethodDialogProps = {
 const PAYMENT_TYPE_ICON_NAMES: Record<string, string> = {
   alipay: 'SiAlipay',
   stripe: 'SiStripe',
+  thirdpay_alipay: 'SiAlipay',
+  thirdpay_wxpay: 'SiWechat',
   waffo_pancake: 'LuCreditCard',
   wxpay: 'SiWechat',
 }
@@ -95,6 +97,18 @@ export function PaymentMethodDialog({
       label: `${t('WeChat Pay')} (Epay: wxpay)`,
       name: t('WeChat Pay'),
       value: 'wxpay',
+    },
+    {
+      iconName: 'SiAlipay',
+      label: 'ThirdPay Alipay (thirdpay_alipay)',
+      name: 'ThirdPay Alipay',
+      value: 'thirdpay_alipay',
+    },
+    {
+      iconName: 'SiWechat',
+      label: 'ThirdPay WeChat Pay (thirdpay_wxpay)',
+      name: 'ThirdPay WeChat Pay',
+      value: 'thirdpay_wxpay',
     },
     {
       iconName: 'SiStripe',
@@ -248,7 +262,7 @@ export function PaymentMethodDialog({
                 </FormControl>
                 <FormDescription className='leading-relaxed'>
                   {t(
-                    'Used to decide the payment flow. Built-in keys include stripe for Stripe and waffo_pancake for Waffo Pancake; other values are sent to Epay as the type parameter.'
+                    'Used to decide the payment flow. Built-in keys include stripe for Stripe, waffo_pancake for Waffo Pancake, and thirdpay_alipay for ThirdPay Alipay; other values are sent to Epay as the type parameter.'
                   )}
                 </FormDescription>
                 <FormMessage />

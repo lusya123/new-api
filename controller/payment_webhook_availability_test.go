@@ -1,10 +1,15 @@
 package controller
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -166,4 +171,62 @@ func TestEpayWebhookEnabledRequiresTopUpAndWebhookConfig(t *testing.T) {
 
 	operation_setting.PayMethods = nil
 	require.False(t, isEpayWebhookEnabled())
+}
+
+func TestOnlineTopUpEnabledAcceptsConfiguredThirdPayMethod(t *testing.T) {
+	confirmPaymentComplianceForTest(t)
+	originalPayAddress := operation_setting.PayAddress
+	originalEpayID := operation_setting.EpayId
+	originalEpayKey := operation_setting.EpayKey
+	originalPayMethods := operation_setting.PayMethods
+	originalCreateOrderURL := setting.ThirdPayCreateOrderURL
+	originalMerchantID := setting.ThirdPayMerchantID
+	originalMerchantKey := setting.ThirdPayMerchantKey
+	originalReserve := setting.ThirdPayReserve
+	t.Cleanup(func() {
+		operation_setting.PayAddress = originalPayAddress
+		operation_setting.EpayId = originalEpayID
+		operation_setting.EpayKey = originalEpayKey
+		operation_setting.PayMethods = originalPayMethods
+		setting.ThirdPayCreateOrderURL = originalCreateOrderURL
+		setting.ThirdPayMerchantID = originalMerchantID
+		setting.ThirdPayMerchantKey = originalMerchantKey
+		setting.ThirdPayReserve = originalReserve
+	})
+
+	operation_setting.PayAddress = ""
+	operation_setting.EpayId = ""
+	operation_setting.EpayKey = ""
+	operation_setting.PayMethods = []map[string]string{{"type": "thirdpay_alipay"}}
+	setting.ThirdPayCreateOrderURL = "https://pay.example.com/ThirdApi/Pay/create_order"
+	setting.ThirdPayMerchantID = "merchant"
+	setting.ThirdPayMerchantKey = "secret"
+	setting.ThirdPayReserve = ""
+	require.False(t, isOnlineTopUpEnabled())
+
+	setting.ThirdPayReserve = "reserve-token"
+	require.True(t, isOnlineTopUpEnabled())
+
+	operation_setting.PayMethods = []map[string]string{{"type": "alipay"}}
+	require.False(t, isOnlineTopUpEnabled())
+}
+
+func TestParseThirdPayCallbackFormMergesPostBodyAndQuery(t *testing.T) {
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	request := httptest.NewRequest(
+		http.MethodPost,
+		"/api/user/thirdpay/notify?out_trade_no=USR1NOabc&status=SUCCESS",
+		strings.NewReader("amount=1.23&sign=signed"),
+	)
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	ctx.Request = request
+
+	form, err := parseThirdPayCallbackForm(ctx)
+
+	require.NoError(t, err)
+	assert.Equal(t, "USR1NOabc", firstThirdPayValue(form, "out_trade_no"))
+	assert.Equal(t, "SUCCESS", firstThirdPayValue(form, "status"))
+	assert.Equal(t, "1.23", firstThirdPayValue(form, "amount"))
+	assert.Equal(t, "signed", firstThirdPayValue(form, "sign"))
 }

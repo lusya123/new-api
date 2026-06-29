@@ -116,6 +116,15 @@ func InitOptionMap() {
 	common.OptionMap["WaffoPancakeMinTopUp"] = strconv.Itoa(setting.WaffoPancakeMinTopUp)
 	common.OptionMap["WaffoPancakeStoreID"] = setting.WaffoPancakeStoreID
 	common.OptionMap["WaffoPancakeProductID"] = setting.WaffoPancakeProductID
+	common.OptionMap["ThirdPayCreateOrderURL"] = setting.ThirdPayCreateOrderURL
+	common.OptionMap["ThirdPaySelectOrderURL"] = setting.ThirdPaySelectOrderURL
+	common.OptionMap["ThirdPayMerchantID"] = setting.ThirdPayMerchantID
+	common.OptionMap["ThirdPayMerchantKey"] = setting.ThirdPayMerchantKey
+	common.OptionMap["ThirdPayReserve"] = setting.ThirdPayReserve
+	common.OptionMap["ThirdPayNotifyURL"] = setting.ThirdPayNotifyURL
+	common.OptionMap["ThirdPayAlipayType"] = setting.ThirdPayAlipayType
+	common.OptionMap["ThirdPayWechatType"] = setting.ThirdPayWechatType
+	common.OptionMap["ThirdPayBody"] = setting.ThirdPayBody
 	common.OptionMap["TopupGroupRatio"] = common.TopupGroupRatio2JSONString()
 	common.OptionMap["Chats"] = setting.Chats2JsonString()
 	common.OptionMap["AutoGroups"] = setting.AutoGroups2JsonString()
@@ -468,6 +477,24 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.WaffoPancakeUnitPrice, _ = strconv.ParseFloat(value, 64)
 	case "WaffoPancakeMinTopUp":
 		setting.WaffoPancakeMinTopUp, _ = strconv.Atoi(value)
+	case "ThirdPayCreateOrderURL":
+		setting.ThirdPayCreateOrderURL = value
+	case "ThirdPaySelectOrderURL":
+		setting.ThirdPaySelectOrderURL = value
+	case "ThirdPayMerchantID":
+		setting.ThirdPayMerchantID = value
+	case "ThirdPayMerchantKey":
+		setting.ThirdPayMerchantKey = value
+	case "ThirdPayReserve":
+		setting.ThirdPayReserve = value
+	case "ThirdPayNotifyURL":
+		setting.ThirdPayNotifyURL = value
+	case "ThirdPayAlipayType":
+		setting.ThirdPayAlipayType = value
+	case "ThirdPayWechatType":
+		setting.ThirdPayWechatType = value
+	case "ThirdPayBody":
+		setting.ThirdPayBody = value
 	case "TopupGroupRatio":
 		err = common.UpdateTopupGroupRatioByJSONString(value)
 	case "GitHubClientId":

@@ -281,6 +281,15 @@ export type BillingSettings = {
   PayAddress: string
   EpayId: string
   EpayKey: string
+  ThirdPayCreateOrderURL: string
+  ThirdPaySelectOrderURL: string
+  ThirdPayMerchantID: string
+  ThirdPayMerchantKey: string
+  ThirdPayReserve: string
+  ThirdPayNotifyURL: string
+  ThirdPayAlipayType: string
+  ThirdPayWechatType: string
+  ThirdPayBody: string
   Price: number
   MinTopUp: number
   CustomCallbackAddress: string

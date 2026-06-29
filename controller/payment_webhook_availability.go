@@ -3,6 +3,7 @@ package controller
 import (
 	"strings"
 
+	thirdpayservice "github.com/QuantumNous/new-api/service/thirdpay"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 )
@@ -92,6 +93,14 @@ func isWaffoPancakeWebhookEnabled() bool {
 	return isWaffoPancakeTopUpEnabled()
 }
 
+func isOnlineTopUpEnabled() bool {
+	if !isPaymentComplianceConfirmed() {
+		return false
+	}
+	return len(operation_setting.PayMethods) > 0 &&
+		(isEpayWebhookConfigured() || isThirdPayConfiguredForMethods())
+}
+
 func isEpayTopUpEnabled() bool {
 	if !isPaymentComplianceConfirmed() {
 		return false
@@ -107,4 +116,23 @@ func isEpayWebhookConfigured() bool {
 
 func isEpayWebhookEnabled() bool {
 	return isEpayTopUpEnabled()
+}
+
+func isThirdPayConfigured() bool {
+	return strings.TrimSpace(setting.ThirdPayCreateOrderURL) != "" &&
+		strings.TrimSpace(setting.ThirdPayMerchantID) != "" &&
+		strings.TrimSpace(setting.ThirdPayMerchantKey) != "" &&
+		strings.TrimSpace(setting.ThirdPayReserve) != ""
+}
+
+func isThirdPayConfiguredForMethods() bool {
+	if !isThirdPayConfigured() {
+		return false
+	}
+	for _, method := range operation_setting.PayMethods {
+		if thirdpayservice.IsThirdPayMethod(method["type"]) {
+			return true
+		}
+	}
+	return false
 }

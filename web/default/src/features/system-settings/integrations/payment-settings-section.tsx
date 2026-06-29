@@ -100,6 +100,15 @@ const paymentSchema = z.object({
   }, 'Provide a valid callback URL starting with http:// or https://'),
   EpayId: z.string(),
   EpayKey: z.string(),
+  ThirdPayCreateOrderURL: z.string(),
+  ThirdPaySelectOrderURL: z.string(),
+  ThirdPayMerchantID: z.string(),
+  ThirdPayMerchantKey: z.string(),
+  ThirdPayReserve: z.string(),
+  ThirdPayNotifyURL: z.string(),
+  ThirdPayAlipayType: z.string(),
+  ThirdPayWechatType: z.string(),
+  ThirdPayBody: z.string(),
   Price: z.coerce.number().min(0),
   MinTopUp: z.coerce.number().min(0),
   CustomCallbackAddress: z
@@ -419,6 +428,15 @@ export function PaymentSettingsSection({
       PayAddress: removeTrailingSlash(values.PayAddress),
       EpayId: values.EpayId.trim(),
       EpayKey: values.EpayKey.trim(),
+      ThirdPayCreateOrderURL: values.ThirdPayCreateOrderURL.trim(),
+      ThirdPaySelectOrderURL: values.ThirdPaySelectOrderURL.trim(),
+      ThirdPayMerchantID: values.ThirdPayMerchantID.trim(),
+      ThirdPayMerchantKey: values.ThirdPayMerchantKey.trim(),
+      ThirdPayReserve: values.ThirdPayReserve.trim(),
+      ThirdPayNotifyURL: values.ThirdPayNotifyURL.trim(),
+      ThirdPayAlipayType: values.ThirdPayAlipayType.trim() || '2',
+      ThirdPayWechatType: values.ThirdPayWechatType.trim() || '1',
+      ThirdPayBody: values.ThirdPayBody.trim(),
       Price: values.Price,
       MinTopUp: values.MinTopUp,
       CustomCallbackAddress: removeTrailingSlash(values.CustomCallbackAddress),
@@ -461,6 +479,15 @@ export function PaymentSettingsSection({
       PayAddress: removeTrailingSlash(initialRef.current.PayAddress),
       EpayId: initialRef.current.EpayId.trim(),
       EpayKey: initialRef.current.EpayKey.trim(),
+      ThirdPayCreateOrderURL: initialRef.current.ThirdPayCreateOrderURL.trim(),
+      ThirdPaySelectOrderURL: initialRef.current.ThirdPaySelectOrderURL.trim(),
+      ThirdPayMerchantID: initialRef.current.ThirdPayMerchantID.trim(),
+      ThirdPayMerchantKey: initialRef.current.ThirdPayMerchantKey.trim(),
+      ThirdPayReserve: initialRef.current.ThirdPayReserve.trim(),
+      ThirdPayNotifyURL: initialRef.current.ThirdPayNotifyURL.trim(),
+      ThirdPayAlipayType: initialRef.current.ThirdPayAlipayType.trim() || '2',
+      ThirdPayWechatType: initialRef.current.ThirdPayWechatType.trim() || '1',
+      ThirdPayBody: initialRef.current.ThirdPayBody.trim(),
       Price: initialRef.current.Price,
       MinTopUp: initialRef.current.MinTopUp,
       CustomCallbackAddress: removeTrailingSlash(
@@ -516,6 +543,66 @@ export function PaymentSettingsSection({
 
     if (sanitized.EpayKey && sanitized.EpayKey !== initial.EpayKey) {
       updates.push({ key: 'EpayKey', value: sanitized.EpayKey })
+    }
+
+    if (sanitized.ThirdPayCreateOrderURL !== initial.ThirdPayCreateOrderURL) {
+      updates.push({
+        key: 'ThirdPayCreateOrderURL',
+        value: sanitized.ThirdPayCreateOrderURL,
+      })
+    }
+
+    if (sanitized.ThirdPaySelectOrderURL !== initial.ThirdPaySelectOrderURL) {
+      updates.push({
+        key: 'ThirdPaySelectOrderURL',
+        value: sanitized.ThirdPaySelectOrderURL,
+      })
+    }
+
+    if (sanitized.ThirdPayMerchantID !== initial.ThirdPayMerchantID) {
+      updates.push({
+        key: 'ThirdPayMerchantID',
+        value: sanitized.ThirdPayMerchantID,
+      })
+    }
+
+    if (
+      sanitized.ThirdPayMerchantKey &&
+      sanitized.ThirdPayMerchantKey !== initial.ThirdPayMerchantKey
+    ) {
+      updates.push({
+        key: 'ThirdPayMerchantKey',
+        value: sanitized.ThirdPayMerchantKey,
+      })
+    }
+
+    if (sanitized.ThirdPayReserve !== initial.ThirdPayReserve) {
+      updates.push({ key: 'ThirdPayReserve', value: sanitized.ThirdPayReserve })
+    }
+
+    if (sanitized.ThirdPayNotifyURL !== initial.ThirdPayNotifyURL) {
+      updates.push({
+        key: 'ThirdPayNotifyURL',
+        value: sanitized.ThirdPayNotifyURL,
+      })
+    }
+
+    if (sanitized.ThirdPayAlipayType !== initial.ThirdPayAlipayType) {
+      updates.push({
+        key: 'ThirdPayAlipayType',
+        value: sanitized.ThirdPayAlipayType,
+      })
+    }
+
+    if (sanitized.ThirdPayWechatType !== initial.ThirdPayWechatType) {
+      updates.push({
+        key: 'ThirdPayWechatType',
+        value: sanitized.ThirdPayWechatType,
+      })
+    }
+
+    if (sanitized.ThirdPayBody !== initial.ThirdPayBody) {
+      updates.push({ key: 'ThirdPayBody', value: sanitized.ThirdPayBody })
     }
 
     if (sanitized.Price !== initial.Price) {
@@ -875,9 +962,10 @@ export function PaymentSettingsSection({
           />
           <Tabs defaultValue='general' className='min-w-0'>
             <div className='overflow-x-auto pb-1'>
-              <TabsList className='grid min-w-[44rem] grid-cols-6'>
+              <TabsList className='grid min-w-[50rem] grid-cols-7'>
                 <TabsTrigger value='general'>{t('General')}</TabsTrigger>
                 <TabsTrigger value='epay'>Epay</TabsTrigger>
+                <TabsTrigger value='thirdpay'>ThirdPay</TabsTrigger>
                 <TabsTrigger value='stripe'>{t('Stripe')}</TabsTrigger>
                 <TabsTrigger value='creem'>Creem</TabsTrigger>
                 <TabsTrigger value='waffo-pancake'>Waffo Pancake</TabsTrigger>
@@ -996,7 +1084,7 @@ export function PaymentSettingsSection({
                       </FormControl>
                       <FormDescription>
                         {t(
-                          'Configured as PayMethods JSON. The type value decides which payment flow is used: stripe for Stripe, waffo_pancake for Waffo Pancake, and other values are sent to Epay as the type parameter.'
+                          'Configured as PayMethods JSON. The type value decides which payment flow is used: stripe for Stripe, waffo_pancake for Waffo Pancake, thirdpay_alipay for ThirdPay Alipay, and other values are sent to Epay as the type parameter.'
                         )}
                       </FormDescription>
                       <FormMessage />
@@ -1236,6 +1324,229 @@ export function PaymentSettingsSection({
                     )}
                   />
                 </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value='thirdpay' className={paymentTabContentClassName}>
+              <div className='space-y-4'>
+                <div>
+                  <h3 className='text-lg font-medium'>
+                    {t('ThirdPay Gateway')}
+                  </h3>
+                  <p className='text-muted-foreground text-sm'>
+                    {t('Configuration for third-party aggregate payment')}
+                  </p>
+                </div>
+
+                <Alert>
+                  <ShieldAlert className='h-4 w-4' />
+                  <AlertTitle>{t('ThirdPay callback paths')}</AlertTitle>
+                  <AlertDescription>
+                    {t(
+                      'Use payment method type thirdpay_alipay for Alipay. Callback paths are /api/user/thirdpay/notify and /api/subscription/thirdpay/notify unless a custom notify URL is set below.'
+                    )}
+                  </AlertDescription>
+                </Alert>
+
+                <div className='grid gap-6 md:grid-cols-2'>
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayCreateOrderURL'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Create order URL')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder='https://pay.example.com/ThirdApi/Pay/create_order'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='ThirdPaySelectOrderURL'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Query order URL')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder='https://pay.example.com/ThirdApi/Pay/select_order'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Optional. Reserved for reconciliation checks.')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className='grid gap-6 md:grid-cols-3'>
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayMerchantID'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Merchant ID')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder='10679'
+                            autoComplete='off'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayMerchantKey'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Merchant key')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='password'
+                            placeholder={t('Enter new key to update')}
+                            autoComplete='new-password'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Leave blank unless rotating the secret')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayReserve'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Reserve header')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete='off'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className='grid gap-6 md:grid-cols-3'>
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayAlipayType'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Alipay type code')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder='2'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayWechatType'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('WeChat type code')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder='1'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='ThirdPayBody'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Default body')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t('Recharge')}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name='ThirdPayNotifyURL'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Custom notify URL')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t('Leave blank to use built-in callback paths')}
+                          {...field}
+                          onChange={(event) =>
+                            field.onChange(event.target.value)
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Leave blank to let the backend choose the recharge or subscription callback URL for each order.'
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             </TabsContent>
 

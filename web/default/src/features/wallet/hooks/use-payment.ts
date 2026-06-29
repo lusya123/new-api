@@ -29,6 +29,7 @@ import {
 } from '../api'
 import {
   isStripePayment,
+  isThirdPayPayment,
   isWaffoPancakePayment,
   submitPaymentForm,
 } from '../lib'
@@ -50,14 +51,17 @@ export function usePayment() {
 
         const isStripe = isStripePayment(paymentType)
         const isPancake = isWaffoPancakePayment(paymentType)
-        const response = isStripe
-          ? await calculateStripeAmount({ amount: topupAmount })
-          : isPancake
-            ? await calculateWaffoPancakeAmount({ amount: topupAmount })
-            : await calculateAmount({ amount: topupAmount })
+        let response
+        if (isStripe) {
+          response = await calculateStripeAmount({ amount: topupAmount })
+        } else if (isPancake) {
+          response = await calculateWaffoPancakeAmount({ amount: topupAmount })
+        } else {
+          response = await calculateAmount({ amount: topupAmount })
+        }
 
         if (isApiSuccess(response) && response.data) {
-          const calculatedAmount = parseFloat(response.data)
+          const calculatedAmount = Number.parseFloat(response.data)
           setAmount(calculatedAmount)
           return calculatedAmount
         }
@@ -65,7 +69,7 @@ export function usePayment() {
         // Don't show error for calculation, just set to 0
         setAmount(0)
         return 0
-      } catch (_error) {
+      } catch {
         setAmount(0)
         return 0
       } finally {
@@ -108,16 +112,24 @@ export function usePayment() {
 
         // Handle non-Stripe payment
         if (!isStripe && response.data) {
+          const paymentData = response.data as Record<string, unknown>
+          const payURL =
+            typeof paymentData.pay_url === 'string' ? paymentData.pay_url : ''
+          if (isThirdPayPayment(paymentType) && payURL) {
+            window.open(payURL, '_blank')
+            toast.success(i18next.t('Redirecting to payment page...'))
+            return true
+          }
           const url = (response as unknown as { url?: string }).url
           if (url) {
-            submitPaymentForm(url, response.data)
+            submitPaymentForm(url, paymentData)
             toast.success(i18next.t('Redirecting to payment page...'))
             return true
           }
         }
 
         return false
-      } catch (_error) {
+      } catch {
         toast.error(i18next.t('Payment request failed'))
         return false
       } finally {

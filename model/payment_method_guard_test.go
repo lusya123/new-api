@@ -102,6 +102,37 @@ func TestRechargeWaffoPancake_RejectsMismatchedPaymentMethod(t *testing.T) {
 	assert.Equal(t, 0, getUserQuotaForPaymentGuardTest(t, 101))
 }
 
+func TestRechargeThirdPay_CompletesPendingTopUp(t *testing.T) {
+	truncateTables(t)
+
+	insertUserForPaymentGuardTest(t, 111, 0)
+	insertTopUpForPaymentGuardTest(t, "thirdpay-complete", 111, PaymentProviderThirdPay)
+
+	err := RechargeThirdPay("thirdpay-complete", "127.0.0.1", "thirdpay_alipay")
+	require.NoError(t, err)
+
+	topUp := GetTopUpByTradeNo("thirdpay-complete")
+	require.NotNil(t, topUp)
+	assert.Equal(t, common.TopUpStatusSuccess, topUp.Status)
+	assert.Equal(t, "thirdpay_alipay", topUp.PaymentMethod)
+	assert.Equal(t, int(2*common.QuotaPerUnit), getUserQuotaForPaymentGuardTest(t, 111))
+}
+
+func TestRechargeThirdPay_RejectsMismatchedPaymentProvider(t *testing.T) {
+	truncateTables(t)
+
+	insertUserForPaymentGuardTest(t, 112, 0)
+	insertTopUpForPaymentGuardTest(t, "thirdpay-mismatch", 112, PaymentProviderEpay)
+
+	err := RechargeThirdPay("thirdpay-mismatch", "127.0.0.1", "thirdpay_alipay")
+	require.Error(t, err)
+
+	topUp := GetTopUpByTradeNo("thirdpay-mismatch")
+	require.NotNil(t, topUp)
+	assert.Equal(t, common.TopUpStatusPending, topUp.Status)
+	assert.Equal(t, 0, getUserQuotaForPaymentGuardTest(t, 112))
+}
+
 func TestUpdatePendingTopUpStatus_RejectsMismatchedPaymentProvider(t *testing.T) {
 	testCases := []struct {
 		name                    string
@@ -156,6 +187,29 @@ func TestCompleteSubscriptionOrder_RejectsMismatchedPaymentProvider(t *testing.T
 
 	topUp := GetTopUpByTradeNo("sub-guard-order")
 	assert.Nil(t, topUp)
+}
+
+func TestCompleteSubscriptionOrder_SyncsPaymentProviderToTopUp(t *testing.T) {
+	truncateTables(t)
+
+	insertUserForPaymentGuardTest(t, 203, 0)
+	plan := insertSubscriptionPlanForPaymentGuardTest(t, 302)
+	insertSubscriptionOrderForPaymentGuardTest(t, "sub-thirdpay-order", 203, plan.Id, PaymentProviderThirdPay)
+
+	err := CompleteSubscriptionOrder("sub-thirdpay-order", `{"provider":"thirdpay"}`, PaymentProviderThirdPay, "thirdpay_alipay")
+	require.NoError(t, err)
+
+	order := GetSubscriptionOrderByTradeNo("sub-thirdpay-order")
+	require.NotNil(t, order)
+	assert.Equal(t, common.TopUpStatusSuccess, order.Status)
+	assert.Equal(t, PaymentProviderThirdPay, order.PaymentProvider)
+	assert.Equal(t, "thirdpay_alipay", order.PaymentMethod)
+
+	topUp := GetTopUpByTradeNo("sub-thirdpay-order")
+	require.NotNil(t, topUp)
+	assert.Equal(t, common.TopUpStatusSuccess, topUp.Status)
+	assert.Equal(t, PaymentProviderThirdPay, topUp.PaymentProvider)
+	assert.Equal(t, "thirdpay_alipay", topUp.PaymentMethod)
 }
 
 func TestExpireSubscriptionOrder_RejectsMismatchedPaymentProvider(t *testing.T) {
